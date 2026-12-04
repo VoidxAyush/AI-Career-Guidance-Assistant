@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233E5B47'/%3E%3Cpath d='M32 52V32M32 32C32 24 21 22 19 13M32 32C32 24 43 22 45 13M32 40C32 36 26 34 24 30' fill='none' stroke='%23F7F5F0' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='19' cy='13' r='4.5' fill='%23C99A3B'/%3E%3Ccircle cx='45' cy='13' r='4.5' fill='%23C99A3B'/%3E%3C/svg%3E">
 <script>
 /* Runs before the first paint, so the saved theme, text size and motion setting never flash. */
-(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem("cb_settings")||"{}")||{};}catch(e){}
+(function(){var d=document.documentElement;d.classList.add("cb-auth-pending");var s={};try{s=JSON.parse(localStorage.getItem("cb_settings")||"{}")||{};}catch(e){}
 var m={classic:"classic",day:"day",night:"night",light:"classic",dark:"night",auto:"classic"},t=Object.prototype.hasOwnProperty.call(m,s.theme)?m[s.theme]:"classic";   /* old saved values map across: light to classic, dark to night, auto to classic */
 var n=(typeof s.size==="number"&&s.size>=0&&s.size<=4&&s.size%1===0)?s.size:1,P=[90,100,115,130,150];
 var rm=typeof s.reduce==="boolean"?s.reduce:matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -643,6 +643,36 @@ kbd{font:500 .74rem var(--sans);border:1px solid var(--line);border-bottom-width
 #fv[hidden]{display:none}
 #fv p{margin:0 0 .75rem}
 .fv-a{display:flex;flex-wrap:wrap;gap:.5rem}
+html:not(.cb-auth-ready) body>:not(#auth-gate){display:none!important}
+.auth-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:auto;padding:24px;background:var(--bg)}
+#auth-gate[hidden]{display:none!important}
+#import-local[hidden],#account-signout[hidden],#settings-signout[hidden]{display:none!important}
+.auth-card{width:min(100%,460px);padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:24px;background:var(--surf);box-shadow:0 24px 70px -32px var(--shd3)}
+.auth-card>.brand{display:block;margin-bottom:18px;color:var(--ink);font:400 1.5rem/1 var(--serif);text-decoration:none}
+.auth-card>.brand i{color:var(--moss);font-style:italic}
+.auth-card h1{font-size:clamp(2.4rem,8vw,3.4rem);line-height:1}
+.auth-card>p{margin:14px 0 24px;color:var(--mute)}
+.auth-card form{display:grid;gap:12px;margin-top:18px}
+.auth-card label{display:grid;gap:6px;font-size:.86rem;font-weight:500}
+.auth-card input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.auth-card .btn{width:100%;text-align:center}
+.auth-card button[disabled]{opacity:.55;cursor:wait}
+.auth-split{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--mute);font-size:.8rem}
+.auth-split:before,.auth-split:after{content:"";height:1px;flex:1;background:var(--line)}
+.auth-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.auth-alt button{background:none;border:0;color:var(--moss);font:inherit;text-decoration:underline;text-underline-offset:3px}
+.auth-status{min-height:1.5em;margin-top:12px;color:var(--moss);font-size:.9rem}
+.auth-setup{padding:12px;border-left:3px solid var(--gold);background:var(--bg2);font-size:.88rem}
+.auth-privacy{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.auth-privacy summary{font:500 .9rem var(--sans)}
+.auth-privacy p{margin:10px 0;color:var(--mute);font-size:.82rem}
+#cloud-history-list{display:grid;gap:12px}
+.cloud-history-item{padding:14px;border:1px solid var(--line);border-radius:10px}
+.cloud-history-item p{margin:4px 0;color:var(--mute);font-size:.88rem}
+.admin-metrics[hidden]{display:none}
+.admin-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.admin-metric{padding:14px;background:var(--bg2);border-radius:10px}
+.admin-metric b{display:block;font:400 1.7rem/1.1 var(--serif)}
 /* Responsible use and disclaimer (About): same accordion look as Honest answers */
 #dg{margin-top:clamp(2rem,4vw,3rem)}
 #dg .lb-w p:not(:last-child){padding-bottom:.7rem}
@@ -795,6 +825,28 @@ a.cb-chip{display:inline-block;color:var(--ink);text-decoration:none}
 <noscript><style>.rv{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
+<div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <section class="auth-card">
+    <a class="brand" href="#/home" aria-label="CareerBuddy home">Career<i>Buddy</i></a>
+    <h1 id="auth-title">Sign in to continue.</h1>
+    <p>Save your career matches and favorites, then pick up where you left off on any device.</p>
+    <button class="btn o" id="auth-google" type="button">Continue with Google</button>
+    <div class="auth-split" aria-hidden="true">or use email</div>
+    <form id="auth-form">
+      <label>Email address<input id="auth-email" type="email" autocomplete="email" required></label>
+      <label id="auth-password-label">Password<input id="auth-password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" id="auth-submit" type="submit">Sign in with email</button>
+    </form>
+    <div class="auth-alt">
+      <button id="auth-mode" type="button">Create an account</button>
+      <button id="auth-magic" type="button">Email me a sign-in link</button>
+    </div>
+    <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+    <p class="auth-setup" id="auth-setup" hidden>Sign-in is not configured yet. Add your Supabase project URL and public anon key to <code>supabase-config.js</code>, then configure Google and email providers in Supabase.</p>
+    <noscript><p class="auth-setup">CareerBuddy sign-in requires JavaScript. Enable JavaScript and reload the page to continue.</p></noscript>
+    <details class="auth-privacy"><summary>What data is stored?</summary><p>Supabase stores your account email and sign-in details. CareerBuddy saves your account ID, quiz result summaries, saved items, and feedback. We do not save chat transcripts or quiz answers to the account database. Daily activity is counted for site metrics. Theme and accessibility settings stay in this browser.</p><p>You can choose whether to import items already saved on this device. Delete your account and its saved data from your Dashboard.</p></details>
+  </section>
+</div>
 <a class="skip" href="#main">Skip to main content</a><div id="prog" aria-hidden="true"></div>
 <svg class="sprite" aria-hidden="true"><defs><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><circle class="a" cx="17" cy="7" r="4.5"/><rect x="4.5" y="5" width="15" height="10" rx="1.4"/><path d="M2.5 18.5h19M9 18.5l.6-1.2h4.8l.6 1.2M8.5 8.8l2.2 2.2-2.2 2.2M13 13h3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><circle class="a" cx="8" cy="16" r="4.5"/><path d="M12 3l7 2.8v5.4c0 4.4-2.8 7.6-7 9.3-4.2-1.7-7-4.9-7-9.3V5.8z"/><path d="M9 11.8l2.2 2.2 3.8-4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><circle class="a" cx="17" cy="7" r="4.5"/><path d="M4 4v16h16M8 16v-3M12 16V9M16 16v-5M6 10.5l4-3.5 3 2 5-5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle class="a" cx="7" cy="17" r="4.5"/><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.8M12 18.2V21M3 12h2.8M18.2 12H21M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/></symbol><symbol id="i-steth" viewBox="0 0 24 24"><circle class="a" cx="17" cy="16" r="4.5"/><path d="M6 3.5v6a4 4 0 0 0 8 0v-6M5 3.5h2M13 3.5h2M10 13.5v2a4.5 4.5 0 0 0 9 0v-1.2"/><circle cx="19" cy="12.4" r="1.8"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><ellipse cx="12" cy="6.5" rx="6" ry="2.5"/><path d="M6 6.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4M6 10.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4M6 14.5v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><circle class="a" cx="7" cy="17" r="4.5"/><path d="M12 21l-4.5-6.5L9 5l3-2 3 2 1.5 9.5z"/><circle cx="12" cy="11" r="1.4"/><path d="M12 12.4V21"/></symbol><symbol id="i-scales" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3.2 3.2 0 0 0 6 0zM19 7l-3 7a3.2 3.2 0 0 0 6 0z"/></symbol><symbol id="i-bldg" viewBox="0 0 24 24"><circle class="a" cx="17" cy="7" r="4.5"/><path d="M3 9.5L12 4l9 5.5zM4 20.5h16M6.5 11.5v6M10 11.5v6M14 11.5v6M17.5 11.5v6M5 19h14"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><circle class="a" cx="7" cy="7" r="4.5"/><path d="M12 20s-8-4.6-8-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.3C20 15.4 12 20 12 20z"/><path d="M12 10.5v4.5M9.8 12.8h4.4"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.2 14.8l5.6-5.6"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><circle class="a" cx="17" cy="7" r="4.5"/><path d="M9.5 3h5M10.5 3v6L5 18.5A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.5L13.5 9V3M7.8 15h8.4"/><circle cx="11" cy="18" r=".6"/></symbol><symbol id="i-brief" viewBox="0 0 24 24"><circle class="a" cx="7" cy="7" r="4.5"/><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M3 13.5h18M11 13.5v2h2v-2"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3.5" rx=".6"/><path d="M8 13h1.2M11.4 13h1.2M14.8 13h1.2M8 16.5h1.2M11.4 16.5h1.2M14.8 16.5h1.2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5v13"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><circle class="a" cx="7" cy="17" r="4.5"/><path d="M2 9.5l10-5 10 5-10 5zM6 11.8V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.2M22 9.5v6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h2.5M14 15.5h2.5"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><circle class="a" cx="17" cy="6" r="4.5"/><rect x="7" y="3" width="13" height="16" rx="1.5"/><path d="M4 6v14.5a1 1 0 0 0 1 1h11M10 8.5h6M10 12h6M10 15.5h3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><circle class="a" cx="7" cy="16" r="4.5"/><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M12 2.5v1.5M5 4.5l1 1M19 4.5l-1 1"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><path d="M12 21v-8M12 13c0-4-6-4-6-9M12 13c0-4 6-4 6-9M3.5 6L6 3.5 8.5 6M15.5 6L18 3.5 20.5 6"/></symbol><symbol id="i-stairs" viewBox="0 0 24 24"><circle class="a" cx="7" cy="7" r="4.5"/><path d="M3 20h4v-4h4v-4h4V8h4V4M3 20h18"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><path d="M11 3l1.8 5.6L18.5 10l-5.7 1.4L11 17l-1.8-5.6L3.5 10l5.7-1.4zM18.5 15v4M16.5 17h4"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><circle class="a" cx="7" cy="17" r="4.5"/><circle cx="12" cy="14" r="5.5"/><path d="M8.5 9.6L6 3h4l2 3.5L14 3h4l-2.5 6.6M12 11.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle class="a" cx="17" cy="17" r="4.5"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path class="a" d="M7 20.5C5.8 12.5 10.8 7 20.5 6.5c.5 9.5-4.5 14.5-13.5 14z"/><g style="stroke:var(--leaf,currentColor)"><path d="M5 18C4 10 9 4.5 19 4c.5 9.5-4.5 14.5-14 14z"/><path d="M3.5 20.5L5 18c2.5-4.5 5.5-7.5 9-10"/></g></symbol><symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.2" cy="10.2" r="6.6"/><path d="M14.9 14.9l4.6 4.6"/><path style="fill:var(--spark,var(--gold));stroke:none;opacity:var(--sp-o,.75);transition:opacity .3s" d="M10.2 7.5c.25 1.85.9 2.45 2.7 2.7-1.85.25-2.45.9-2.7 2.7-.25-1.85-.9-2.45-2.7-2.7 1.85-.25 2.45-.9 2.7-2.7z"/></symbol></defs></svg>
 <div class="deco" aria-hidden="true"><svg viewBox="0 0 24 24" style="top:14%;animation-delay:-0s"><use href="#i-laptop"/></svg><svg viewBox="0 0 24 24" style="top:44%;animation-delay:-5s"><use href="#i-steth"/></svg><svg viewBox="0 0 24 24" style="top:74%;animation-delay:-10s"><use href="#i-scales"/></svg><svg viewBox="0 0 24 24" style="top:24%;animation-delay:-3s"><use href="#i-cap"/></svg><svg viewBox="0 0 24 24" style="top:54%;animation-delay:-8s"><use href="#i-pen"/></svg><svg viewBox="0 0 24 24" style="top:82%;animation-delay:-12s"><use href="#i-gear"/></svg></div>
@@ -937,7 +989,9 @@ a.cb-chip{display:inline-block;color:var(--ink);text-decoration:none}
 <div class="ds">
 <div class="c ds-c ds-sv"><h2 class="ds-h" id="ds-h1" tabindex="-1">Saved</h2><div id="ds-saved"></div></div>
 <div class="c ds-c"><h2 class="ds-h" id="ds-h2">Latest quiz result</h2><div id="ds-res"></div></div>
-<div class="c ds-c"><h2 class="ds-h" id="ds-h3">Account and history</h2><p class="ds-e">Sign-in and quiz history on every device arrive in the next update. Until then, your saved items and latest result stay in this browser only.</p><div id="dash-acct"></div></div>
+<div class="c ds-c"><h2 class="ds-h" id="ds-h3">Account and history</h2><p class="ds-e" id="account-info"></p><div class="acts"><button class="btn o p" id="import-local" type="button" hidden>Import saved items from this device</button><button class="btn o p" id="delete-account" type="button">Delete account and saved data</button></div><div id="dash-acct"></div></div>
+<div class="c ds-c"><h2 class="ds-h" id="cloud-history-title">Quiz history</h2><div id="cloud-history-list" aria-live="polite"><p class="ds-e">Sign in to see saved quiz results.</p></div></div>
+<div class="c ds-c admin-metrics" id="admin-metrics" hidden><h2 class="ds-h">Site activity</h2><div id="admin-metrics-content"></div></div>
 </div></div></section></div><div class="view" id="v-notfound"><section class="vh"><div class="w"><div class="sh"><h1 class="vt">Page not found.</h1><p class="sub">That address does not lead anywhere on CareerBuddy. No harm done.</p></div><div class="acts"><a class="btn" href="#/home">Back to home</a><a class="btn o" href="#/courses">Browse courses</a><button class="btn o" type="button" id="nf-s">Search</button></div><p class="note" id="nf-p"></p></div></section></div></main>
 <footer><p>CareerBuddy guides, it doesn’t decide. Please consult a teacher, parent or counsellor for final guidance.</p><ul class="ft-n" aria-label="Footer links"><li><a href="#/about">About</a></li><li><a href="#/disclaimer">Disclaimer</a></li><li><button type="button" data-open="sr">Search</button></li><li><button type="button" data-open="ml">My List</button></li><li><button type="button" data-open="st">Settings</button></li></ul><p class="ft-r">Last reviewed 31 October 2026. Fees, pay and dates are approximate. Check official sites.</p></footer>
 
@@ -948,10 +1002,10 @@ a.cb-chip{display:inline-block;color:var(--ink);text-decoration:none}
 <div id="fv" role="region" aria-label="Notice" hidden><p><b>Please note.</b> CareerBuddy gives guidance from simple rules. It is not a counsellor. Fees and dates are approximate, so check official sites.</p><div class="fv-a"><a class="btn p" id="fv-more" href="#/disclaimer">Read more</a><button class="btn o p" type="button" id="fv-ok">Got it</button></div></div>
 <button class="ib" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button>
 <div class="thp" id="th-pop" role="menu" aria-label="Theme"><button class="thi" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-th="classic"><span class="thd" data-t="classic" aria-hidden="true"></span><span class="thl">Classic</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="thi" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-th="day"><span class="thd" data-t="day" aria-hidden="true"></span><span class="thl">Day</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="thi" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-th="night"><span class="thd" data-t="night" aria-hidden="true"></span><span class="thl">Night</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
-<div class="thp acp" id="ac-pop" role="dialog" aria-label="Account"><p>Sign-in is coming soon. Your saved items stay on this device.</p><button class="btn p" id="ac-go" type="button">Open My space</button></div>
+<div class="thp acp" id="ac-pop" role="dialog" aria-label="Account"><p id="account-menu-info">Loading account…</p><button class="btn p" id="ac-go" type="button">Open My Dashboard</button><button class="btn o p" id="account-signout" type="button">Sign out</button></div>
 <aside class="drawer" id="st" role="dialog" aria-modal="true" aria-labelledby="st-t" tabindex="-1"><button class="f pn-x" type="button" data-first data-close aria-label="Close settings">Close <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <h3 id="st-t">Settings</h3>
-<section class="st-acc" id="st-acc" aria-labelledby="st-ah"><h4 id="st-ah" style="margin:0 0 .4rem">Account</h4><div id="acct-slot"><p>Sign-in arrives in a later update. For now you are a guest, so nothing about you is stored on any server.</p></div></section>
+<section class="st-acc" id="st-acc" aria-labelledby="st-ah"><h4 id="st-ah" style="margin:0 0 .4rem">Account</h4><div id="acct-slot"><p id="settings-account-info">Checking account…</p><button class="btn o p" type="button" id="settings-signout">Sign out</button></div></section>
 <section class="st-s" aria-labelledby="st-th"><h4 id="st-th">Theme</h4><div class="opt3" role="radiogroup" aria-labelledby="st-th">
 <label class="opt"><input type="radio" name="cb-theme" value="classic"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>Classic</span></label>
 <label class="opt"><input type="radio" name="cb-theme" value="day"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>Day</span></label>
@@ -3217,7 +3271,7 @@ const DISC=[
 ["abroad","globe","Study abroad caution",["The Study Abroad guide is general information. CareerBuddy does not recommend going abroad or staying in India.","Costs, visa rules, work rights and exchange rates change quickly. Check with the university and the official government site of the country. Be careful with agents who promise a visa, a seat or a job, or who ask for large fees first."]],
 ["money","coins","Scholarship and exam caution",["Real scholarships never ask you to pay a fee to release money. Never share an OTP or a bank password with anyone. Apply only through official sites.","Exam dates, syllabus, fees, cut-offs and seats change every year, so CareerBuddy does not list them on purpose. Be careful with coaching ads that promise a guaranteed rank."]],
 ["advice","cross","No medical, legal or financial advice",["Careers such as medicine or law, education loans and the budget planner are explained in general terms only. This is not medical, legal, tax or financial advice.","For your own case, talk to a qualified person: a doctor, a lawyer, a bank officer or a chartered accountant. If worry about results or the future feels too heavy, please talk to someone you trust or a counsellor."]],
-["privacy","eye","Privacy",["<b>Guests</b> store nothing on any server. Your quiz answers stay in your browser while you use the page. Settings, My List and this page’s notice are saved on this device only, in your browser.","<b>After you sign in</b> (when sign-in is available), only your email address and your saved quiz results are stored.","<ul><li>We never sell your data.</li><li>You can delete your saved results at any time.</li></ul>",'<button class="btn o p" type="button" id="dc-clear">Clear what this device remembers</button>']],
+["privacy","eye","Privacy",["<b>When you sign in</b>, Supabase stores your account email and authentication details. CareerBuddy stores your account ID, saved career/course/exam items, quiz result summaries (stream and recommended matches), and feedback you submit. We do not save chat transcripts or quiz answers to the account database. Your sign-in and activity are counted in daily aggregate metrics for the site owner.","<b>On this device</b>, theme and accessibility settings remain in browser storage, and Supabase keeps a session so you stay signed in. Existing saved items are not uploaded unless you choose the import action in your Dashboard.","<ul><li>Your account's saved rows are protected so only you can read or change them.</li><li>Use Delete account and saved data in your Dashboard to remove your account and associated saved data.</li><li>Never enter passwords, OTPs, financial details, or other sensitive information into CareerBuddy.</li></ul>",'<button class="btn o p" type="button" id="dc-clear">Clear device-only settings</button>']],
 ["access","compass","Accessibility",["CareerBuddy is built to work with a keyboard and a screen reader. Press Ctrl K (Cmd K on Mac) to search, and use Tab to move.","In Settings you can choose Day or Night mode, make text up to 150% larger and turn on Reduce motion. If something is hard to use, please tell us."]],
 ["report","pen","Report a mistake",["Found a wrong fee, date or fact? Email <a href=\"mailto:corrections@careerbuddy.example?subject=CareerBuddy%20correction\">corrections@careerbuddy.example</a> with the page, what is wrong and a link to the official source.","This address is a placeholder until the project goes live."]]
 ];
@@ -3228,7 +3282,8 @@ $("#dc-clear").onclick=function(){
  // two steps, so one stray tap cannot wipe the list
  if(!clr){this.textContent="Press again to confirm";clr=setTimeout(()=>{clr=null;this.textContent="Clear what this device remembers";},4000);return;}
  clearTimeout(clr);clr=null;this.textContent="Clear what this device remembers";
- CB.saved.splice(0,CB.saved.length);["cb_list","cb_settings","cb_notice"].forEach(store.del);
+ if(CB.user){["cb_settings","cb_notice"].forEach(store.del);S=Object.assign({},DEF);apply(true);toast("Device-only settings cleared. Your account data and sign-in remain.");return;}
+ CB.saved.splice(0,CB.saved.length);["cb_list","cb_settings","cb_notice","cb_guest_list","cb_guest_last_result","cb_last_result"].forEach(store.del);
  S=Object.assign({},DEF);apply(true);toast("Saved items and settings cleared on this device");};
 document.addEventListener("click",e=>{
  const j=e.target.closest("[data-jump]");if(j){const t=document.getElementById(j.dataset.jump);if(t){t.scrollIntoView({behavior:"smooth",block:"start"});t.setAttribute("tabindex","-1");t.focus({preventScroll:true});}return;}
@@ -3269,6 +3324,9 @@ $$("main section").forEach((s,i)=>{const h=s.querySelector("h1,h2");if(h&&!s.has
 apply();onScroll();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.CB_SUPABASE_CDN_ERROR=true"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js" onerror="document.getElementById('auth-setup').hidden=false;document.getElementById('auth-status').textContent='Sign-in code could not load. Check the site deployment and reload.';document.getElementById('auth-status').setAttribute('role','alert');"></script>
 
 </body>
 </html>

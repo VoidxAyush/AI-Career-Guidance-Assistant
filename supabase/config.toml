@@ -1,0 +1,10 @@
+project_id = "careerbuddy"
+
+[functions.admin-metrics]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.record-activity]
+verify_jwt = true
